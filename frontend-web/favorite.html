@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>我的收藏 - 流浪猫狗领养系统</title>
+<link rel="stylesheet" href="css/common.css">
+</head>
+<body>
+<div class="page">
+  <div class="page-title">我的收藏</div>
+  <div class="grid-cards" id="grid"></div>
+  <div class="empty" id="empty" style="display:none">还没有收藏任何动物，去首页逛逛吧</div>
+</div>
+
+<script src="js/api.js"></script>
+<script>
+requireLogin();
+async function load() {
+  const list = await GET('/api/favorite/mine');
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+  document.getElementById('empty').style.display = list.length ? 'none' : 'block';
+  list.forEach(f => {
+    const a = f.animal;
+    if (!a) return;
+    const card = document.createElement('div');
+    card.className = 'animal-card';
+    const photo = coverOf(a);
+    card.innerHTML =
+      '<div class="pic" style="' + (photo ? 'background-image:url(' + imgUrl(photo) + ')' : '') + '">' +
+        '<span class="tag">' + a.species + '</span></div>' +
+      '<div class="info"><div class="name">' + a.name + '<span class="' + stClass(a.status) + '">' + a.status + '</span></div>' +
+      '<div class="meta">' + (a.age || '') + ' · ' + (a.gender || '') + '<br>' +
+        '<button class="btn btn-sm btn-plain" onclick="event.stopPropagation();unfav(' + a.id + ')">取消收藏</button> ' +
+        '<button class="btn btn-sm btn-primary" onclick="event.stopPropagation();location.href=\'animal-detail.html?id=' + a.id + '\'">查看</button>' +
+      '</div></div>';
+    grid.appendChild(card);
+  });
+}
+async function unfav(animalId) {
+  await DEL('/api/favorite/' + animalId);
+  toast('已取消收藏');
+  load();
+}
+load();
+</script>
+</body>
+</html>

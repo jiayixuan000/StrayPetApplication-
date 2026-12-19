@@ -1,0 +1,117 @@
+<mxGraphModel dx="1200" dy="800" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="1150" math="0" shadow="0">
+  <root>
+    <mxCell id="0" />
+    <mxCell id="1" parent="0" />
+    <mxCell id="2" value="流浪猫狗领养系统" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#9E9E9E;dashed=1;fontSize=15;fontStyle=1;verticalAlign=top;spacingTop=6;" vertex="1" parent="1">
+      <mxGeometry x="300" y="40" width="660" height="1060" as="geometry" />
+    </mxCell>
+    <mxCell id="3" value="学生" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;fontSize=13;fillColor=#FFE0B2;strokeColor=#E8A87C;" vertex="1" parent="1">
+      <mxGeometry x="140" y="390" width="36" height="64" as="geometry" />
+    </mxCell>
+    <mxCell id="4" value="志愿者" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;fontSize=13;fillColor=#C8E6C9;strokeColor=#66BB6A;" vertex="1" parent="1">
+      <mxGeometry x="1010" y="520" width="36" height="64" as="geometry" />
+    </mxCell>
+    <mxCell id="5" value="管理员" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;fontSize=13;fillColor=#BBDEFB;strokeColor=#64B5F6;" vertex="1" parent="1">
+      <mxGeometry x="1010" y="860" width="36" height="64" as="geometry" />
+    </mxCell>
+    <mxCell id="10" value="注册 / 登录" style="ellipse;whiteSpace=wrap;html=1;fontSize=13;fillColor=#FFF3E0;strokeColor=#E8A87C;" vertex="1" parent="1">
+      <mxGeometry x="340" y="70" width="230" height="46" as="geometry" />
+    </mxCell>
+    <mxCell id="11" value="浏览动物档案" style="ellipse;whiteSpace=wrap;html=1;fontSize=13;fillColor=#FFF3E0;strokeColor=#E8A87C;" vertex="1" parent="1">
+      <mxGeometry x="340" y="140" width="230" height="46" as="geometry" />
+    </mxCell>
+    <mxCell id="12" value="查看动物详情" style="ellipse;whiteSpace=wrap;html=1;fontSize=13;fillColor=#FFF3E0;strokeColor=#E8A87C;" vertex="1" parent="1">
+      <mxGeometry x="340" y="210" width="230" height="46" as="geometry" />
+    </mxCell>
+    <mxCell id="13" value="收藏 / 取消收藏" style="ellipse;whiteSpace=wrap;html=1;fontSize=13;fillColor=#FFF3E0;strokeColor=#E8A87C;" vertex="1" parent="1">
+      <mxGeometry x="340" y="280" width="230" height="46" as="geometry" />
+    </mxCell>
+    <mxCell id="14" value="提交领养申请" style="ellipse;whiteSpace=wrap;html=1;fontSize=13;fillColor=#FFF3E0;strokeColor=#E8A87C;" vertex="1" parent="1">
+      <mxGeometry x="340" y="350" width="230" height="46" as="geometry" />
+    </mxCell>
+    <mxCell id="15" value="查看我的申请" style="ellipse;whiteSpace=wrap;html=1;fontSize=13;fillColor=#FFF3E0;strokeColor=#E8A87C;" vertex="1" parent="1">
+      <mxGeometry x="340" y="420" width="230" height="46" as="geometry" />
+    </mxCell>
+    <mxCell id="16" value="流浪上报" style="ellipse;whiteSpace=wrap;html=1;fontSize=13;fillColor=#FFF3E0;strokeColor=#E8A87C;" vertex="1" parent="1">
+      <mxGeometry x="340" y="490" width="230" height="46" as="geometry" />
+    </mxCell>
+    <mxCell id="17" value="查看我的上报" style="ellipse;whiteSpace=wrap;html=1;fontSize=13;fillColor=#FFF3E0;strokeColor=#E8A87C;" vertex="1" parent="1">
+      <mxGeometry x="340" y="560" width="230" height="46" as="geometry" />
+    </mxCell>
+    <mxCell id="18" value="查看养宠科普" style="ellipse;whiteSpace=wrap;html=1;fontSize=13;fillColor=#FFF3E0;strokeColor=#E8A87C;" vertex="1" parent="1">
+      <mxGeometry x="340" y="630" width="230" height="46" as="geometry" />
+    </mxCell>
+    <mxCell id="19" value="查看平台公告" style="ellipse;whiteSpace=wrap;html=1;fontSize=13;fillColor=#FFF3E0;strokeColor=#E8A87C;" vertex="1" parent="1">
+      <mxGeometry x="340" y="700" width="230" height="46" as="geometry" />
+    </mxCell>
+    <mxCell id="110" value="消息通知管理" style="ellipse;whiteSpace=wrap;html=1;fontSize=13;fillColor=#FFF3E0;strokeColor=#E8A87C;" vertex="1" parent="1">
+      <mxGeometry x="340" y="770" width="230" height="46" as="geometry" />
+    </mxCell>
+    <mxCell id="111" value="维护个人资料" style="ellipse;whiteSpace=wrap;html=1;fontSize=13;fillColor=#FFF3E0;strokeColor=#E8A87C;" vertex="1" parent="1">
+      <mxGeometry x="340" y="840" width="230" height="46" as="geometry" />
+    </mxCell>
+    <mxCell id="20" value="发布 / 管理动物档案" style="ellipse;whiteSpace=wrap;html=1;fontSize=13;fillColor=#E8F5E9;strokeColor=#81C784;" vertex="1" parent="1">
+      <mxGeometry x="620" y="430" width="230" height="46" as="geometry" />
+    </mxCell>
+    <mxCell id="21" value="审核领养申请" style="ellipse;whiteSpace=wrap;html=1;fontSize=13;fillColor=#E8F5E9;strokeColor=#81C784;" vertex="1" parent="1">
+      <mxGeometry x="620" y="500" width="230" height="46" as="geometry" />
+    </mxCell>
+    <mxCell id="22" value="回访打卡" style="ellipse;whiteSpace=wrap;html=1;fontSize=13;fillColor=#E8F5E9;strokeColor=#81C784;" vertex="1" parent="1">
+      <mxGeometry x="620" y="570" width="230" height="46" as="geometry" />
+    </mxCell>
+    <mxCell id="23" value="救助接单 / 完成" style="ellipse;whiteSpace=wrap;html=1;fontSize=13;fillColor=#E8F5E9;strokeColor=#81C784;" vertex="1" parent="1">
+      <mxGeometry x="620" y="640" width="230" height="46" as="geometry" />
+    </mxCell>
+    <mxCell id="24" value="发送站内通知" style="ellipse;whiteSpace=wrap;html=1;fontSize=13;fillColor=#FCE4EC;strokeColor=#F48FB1;" vertex="1" parent="1">
+      <mxGeometry x="620" y="710" width="230" height="46" as="geometry" />
+    </mxCell>
+    <mxCell id="30" value="审核动物档案" style="ellipse;whiteSpace=wrap;html=1;fontSize=13;fillColor=#E3F2FD;strokeColor=#64B5F6;" vertex="1" parent="1">
+      <mxGeometry x="620" y="780" width="230" height="46" as="geometry" />
+    </mxCell>
+    <mxCell id="31" value="用户管理（角色 / 封禁）" style="ellipse;whiteSpace=wrap;html=1;fontSize=13;fillColor=#E3F2FD;strokeColor=#64B5F6;" vertex="1" parent="1">
+      <mxGeometry x="620" y="850" width="230" height="46" as="geometry" />
+    </mxCell>
+    <mxCell id="32" value="公告管理" style="ellipse;whiteSpace=wrap;html=1;fontSize=13;fillColor=#E3F2FD;strokeColor=#64B5F6;" vertex="1" parent="1">
+      <mxGeometry x="620" y="920" width="230" height="46" as="geometry" />
+    </mxCell>
+    <mxCell id="33" value="平台数据看板" style="ellipse;whiteSpace=wrap;html=1;fontSize=13;fillColor=#E3F2FD;strokeColor=#64B5F6;" vertex="1" parent="1">
+      <mxGeometry x="620" y="990" width="230" height="46" as="geometry" />
+    </mxCell>
+    <mxCell id="40" style="endArrow=none;html=1;strokeColor=#BCAAA4;" edge="1" parent="1" source="3" target="10"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="41" style="endArrow=none;html=1;strokeColor=#BCAAA4;" edge="1" parent="1" source="3" target="11"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="42" style="endArrow=none;html=1;strokeColor=#BCAAA4;" edge="1" parent="1" source="3" target="12"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="43" style="endArrow=none;html=1;strokeColor=#BCAAA4;" edge="1" parent="1" source="3" target="13"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="44" style="endArrow=none;html=1;strokeColor=#BCAAA4;" edge="1" parent="1" source="3" target="14"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="45" style="endArrow=none;html=1;strokeColor=#BCAAA4;" edge="1" parent="1" source="3" target="15"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="46" style="endArrow=none;html=1;strokeColor=#BCAAA4;" edge="1" parent="1" source="3" target="16"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="47" style="endArrow=none;html=1;strokeColor=#BCAAA4;" edge="1" parent="1" source="3" target="17"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="48" style="endArrow=none;html=1;strokeColor=#BCAAA4;" edge="1" parent="1" source="3" target="18"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="49" style="endArrow=none;html=1;strokeColor=#BCAAA4;" edge="1" parent="1" source="3" target="19"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="410" style="endArrow=none;html=1;strokeColor=#BCAAA4;" edge="1" parent="1" source="3" target="110"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="411" style="endArrow=none;html=1;strokeColor=#BCAAA4;" edge="1" parent="1" source="3" target="111"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="50" style="endArrow=none;html=1;strokeColor=#A5D6A7;" edge="1" parent="1" source="4" target="20"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="51" style="endArrow=none;html=1;strokeColor=#A5D6A7;" edge="1" parent="1" source="4" target="21"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="52" style="endArrow=none;html=1;strokeColor=#A5D6A7;" edge="1" parent="1" source="4" target="22"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="53" style="endArrow=none;html=1;strokeColor=#A5D6A7;" edge="1" parent="1" source="4" target="23"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="60" style="endArrow=none;html=1;strokeColor=#90CAF9;" edge="1" parent="1" source="5" target="30"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="61" style="endArrow=none;html=1;strokeColor=#90CAF9;" edge="1" parent="1" source="5" target="31"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="62" style="endArrow=none;html=1;strokeColor=#90CAF9;" edge="1" parent="1" source="5" target="32"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="63" style="endArrow=none;html=1;strokeColor=#90CAF9;" edge="1" parent="1" source="5" target="33"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="70" value="" style="edgeStyle=orthogonalEdgeStyle;dashed=1;endArrow=open;endFill=0;html=1;strokeColor=#9E9E9E;fontSize=11;" edge="1" parent="1" source="21" target="24">
+      <mxGeometry relative="1" as="geometry">
+        <Array as="points"><mxPoint x="890" y="523" /><mxPoint x="890" y="720" /></Array>
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="71" value="«include»" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;fontColor=#757575;" vertex="1" connectable="0" parent="70">
+      <mxGeometry x="0.2" relative="1" as="geometry"><Point as="offset" x="6" y="-14" /></mxGeometry>
+    </mxCell>
+    <mxCell id="72" value="" style="edgeStyle=orthogonalEdgeStyle;dashed=1;endArrow=open;endFill=0;html=1;strokeColor=#9E9E9E;fontSize=11;" edge="1" parent="1" source="22" target="24">
+      <mxGeometry relative="1" as="geometry">
+        <Array as="points"><mxPoint x="868" y="593" /><mxPoint x="868" y="738" /></Array>
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="73" value="«include»" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;fontColor=#757575;" vertex="1" connectable="0" parent="72">
+      <mxGeometry x="0.2" relative="1" as="geometry"><Point as="offset" x="6" y="-14" /></mxGeometry>
+    </mxCell>
+  </root>
+</mxGraphModel>

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>消息通知 - 流浪猫狗领养系统</title>
+<link rel="stylesheet" href="css/common.css">
+</head>
+<body>
+<div class="page" style="max-width:860px">
+  <div class="page-title">消息通知 <button class="btn btn-sm btn-plain" onclick="markAll()">全部标为已读</button></div>
+  <div class="card" id="list" style="padding:0">加载中…</div>
+</div>
+
+<script src="js/api.js"></script>
+<script>
+requireLogin();
+async function load() {
+  const list = await GET('/api/notification');
+  const el = document.getElementById('list');
+  if (!list.length) { el.innerHTML = '<div class="empty">暂无消息</div>'; return; }
+  el.innerHTML = list.map(n =>
+    '<div class="notice-item ' + (n.isRead ? '' : 'unread') + '" onclick="markRead(' + n.id + ')">' +
+      '<div><div class="t">' + (n.title || '') + '</div><div class="c">' + (n.content || '') + '</div></div>' +
+      '<div class="time">' + (n.type || '') + '<br>' + (n.createdAt || '') + '</div>' +
+    '</div>').join('');
+}
+async function markRead(id) {
+  await PUT('/api/notification/' + id + '/read');
+  load();
+  if (window.parent.refreshBadge) window.parent.refreshBadge();
+}
+async function markAll() {
+  const list = await GET('/api/notification');
+  for (const n of list) { if (!n.isRead) await PUT('/api/notification/' + n.id + '/read'); }
+  toast('已全部标为已读');
+  load();
+  if (window.parent.refreshBadge) window.parent.refreshBadge();
+}
+load();
+</script>
+</body>
+</html>

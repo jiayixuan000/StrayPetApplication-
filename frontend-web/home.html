@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>首页档案 - 流浪猫狗领养系统</title>
+<link rel="stylesheet" href="css/common.css">
+</head>
+<body>
+<div class="page">
+  <div class="page-title">首页档案</div>
+
+  <!-- 平台公告 -->
+  <div class="banner">
+    <div class="hd"><b>📢 平台公告</b><span class="muted" id="annIndex"></span></div>
+    <div class="bd" id="annBody" style="line-height:1.8">加载中…</div>
+  </div>
+
+  <!-- 筛选 -->
+  <div class="toolbar">
+    <span>种类：</span>
+    <span class="chip-row" id="speciesChips" style="margin:0">
+      <span class="chip on" data-v="">全部</span>
+      <span class="chip" data-v="猫">猫</span>
+      <span class="chip" data-v="狗">狗</span>
+    </span>
+    <span>状态：</span>
+    <span class="chip-row" id="statusChips" style="margin:0">
+      <span class="chip on" data-v="">全部</span>
+      <span class="chip" data-v="待领养">待领养</span>
+      <span class="chip" data-v="救助中">救助中</span>
+      <span class="chip" data-v="已领养">已领养</span>
+    </span>
+  </div>
+
+  <!-- 档案卡片 -->
+  <div class="grid-cards" id="animalGrid"></div>
+  <div class="empty" id="empty" style="display:none">暂无符合条件的动物档案</div>
+</div>
+
+<script src="js/api.js"></script>
+<script>
+requireLogin();
+let species = '', status = '';
+
+function bindChips(rowId, cb) {
+  document.getElementById(rowId).querySelectorAll('.chip').forEach(c => {
+    c.onclick = () => {
+      document.getElementById(rowId).querySelectorAll('.chip').forEach(x => x.classList.remove('on'));
+      c.classList.add('on');
+      cb(c.dataset.v);
+      loadAnimals();
+    };
+  });
+}
+bindChips('speciesChips', v => species = v);
+bindChips('statusChips', v => status = v);
+
+async function loadAnimals() {
+  const params = [];
+  if (species) params.push('species=' + encodeURIComponent(species));
+  if (status) params.push('status=' + encodeURIComponent(status));
+  const list = await GET('/api/animal' + (params.length ? '?' + params.join('&') : ''));
+  const grid = document.getElementById('animalGrid');
+  grid.innerHTML = '';
+  document.getElementById('empty').style.display = list.length ? 'none' : 'block';
+  list.forEach(a => {
+    const card = document.createElement('div');
+    card.className = 'animal-card';
+    const photo = coverOf(a);
+    card.innerHTML =
+      '<div class="pic" style="' + (photo ? 'background-image:url(' + imgUrl(photo) + ')' : '') + '">' +
+        '<span class="tag">' + a.species + '</span>' +
+      '</div>' +
+      '<div class="info">' +
+        '<div class="name">' + a.name + '<span class="' + stClass(a.status) + '">' + a.status + '</span></div>' +
+        '<div class="meta">' + (a.age || '年龄未知') + ' · ' + (a.gender || '性别未知') + ' · ' + (a.furColor || '') + '<br>' +
+          (a.vaccine ? '✅疫苗 ' : '❌疫苗 ') + (a.neutered ? '✅绝育' : '❌绝育') + '</div>' +
+      '</div>';
+    card.onclick = () => location.href = 'animal-detail.html?id=' + a.id;
+    grid.appendChild(card);
+  });
+}
+
+// 公告轮播
+let annList = [], annIdx = 0;
+async function loadAnnouncements() {
+  annList = await GET('/api/announcement');
+  if (!annList.length) { document.getElementById('annBody').textContent = '暂无公告'; return; }
+  renderAnn();
+  setInterval(() => { annIdx = (annIdx + 1) % annList.length; renderAnn(); }, 5000);
+}
+function renderAnn() {
+  const a = annList[annIdx];
+  document.getElementById('annBody').innerHTML =
+    '<b>【' + (a.type || '通知') + '】' + a.title + '</b>　<span class="muted">' + (a.content || '') + '</span>';
+  document.getElementById('annIndex').textContent = (annIdx + 1) + ' / ' + annList.length;
+}
+
+loadAnimals();
+loadAnnouncements();
+</script>
+</body>
+</html>

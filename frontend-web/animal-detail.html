@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>动物详情 - 流浪猫狗领养系统</title>
+<link rel="stylesheet" href="css/common.css">
+</head>
+<body>
+<div class="page">
+  <div class="page-title">动物详情</div>
+  <div class="card" id="mainCard">加载中…</div>
+  <div style="text-align:center;margin-top:8px">
+    <button class="btn btn-plain" onclick="history.back()">← 返回列表</button>
+    <button class="btn btn-plain" id="favBtn" onclick="toggleFav()">⭐ 收藏</button>
+    <button class="btn btn-primary" id="applyBtn" onclick="goApply()">申请领养</button>
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script>
+requireLogin();
+const id = new URLSearchParams(location.search).get('id');
+let animal = null, favored = false;
+
+async function load() {
+  try {
+    animal = await GET('/api/animal/' + id);
+  } catch (e) {
+    document.getElementById('mainCard').innerHTML = '<div class="empty">' + e.message + '</div>';
+    return;
+  }
+  const photos = photosOf(animal);
+  const html =
+    '<div style="display:flex;gap:24px;flex-wrap:wrap">' +
+      '<div style="flex:1;min-width:260px">' +
+        (photos.length
+          ? '<div class="photos">' + photos.map(p => '<img src="' + imgUrl(p) + '">').join('') + '</div>'
+          : '<div class="empty">暂无照片</div>') +
+      '</div>' +
+      '<div style="flex:1.2;min-width:280px">' +
+        '<h2 style="font-size:22px;margin-bottom:8px">' + animal.name +
+          ' <span class="' + stClass(animal.status) + '">' + animal.status + '</span></h2>' +
+        '<div class="kv" style="margin-top:14px">' +
+          item('种类', animal.species) + item('年龄', animal.age) + item('性别', animal.gender) +
+          item('毛色', animal.furColor) + item('救助地点', animal.rescueLocation) +
+          item('疫苗', animal.vaccine ? '✅ 已接种' : '❌ 未接种') +
+          item('驱虫', animal.deworming ? '✅ 已驱虫' : '❌ 未驱虫') +
+          item('绝育', animal.neutered ? '✅ 已绝育' : '❌ 未绝育') +
+        '</div>' +
+        '<div class="mt"><div class="muted">性格</div><div>' + (animal.personality || '—') + '</div></div>' +
+        '<div class="mt"><div class="muted">详细描述</div><div style="line-height:1.8">' + (animal.description || '—') + '</div></div>' +
+      '</div>' +
+    '</div>';
+  document.getElementById('mainCard').innerHTML = html;
+
+  // 申请按钮状态
+  const applyBtn = document.getElementById('applyBtn');
+  if (animal.status !== '待领养') {
+    applyBtn.disabled = true;
+    applyBtn.style.background = 'var(--bg-2)';
+    applyBtn.style.color = 'var(--muted)';
+    applyBtn.textContent = animal.status === '已领养' ? '已被领养' : '暂不可申请';
+  }
+  // 收藏状态
+  try {
+    const favs = await GET('/api/favorite/mine');
+    favored = favs.some(f => f.animal && f.animal.id === animal.id);
+    renderFav();
+  } catch (e) {}
+}
+function item(k, v) { return '<div class="item"><div class="k">' + k + '</div><div class="v">' + (v || '—') + '</div></div>'; }
+function renderFav() {
+  const b = document.getElementById('favBtn');
+  b.textContent = favored ? '★ 已收藏（点击取消）' : '⭐ 收藏';
+}
+async function toggleFav() {
+  if (!favored) { await POST('/api/favorite', { animalId: animal.id }); toast('已收藏'); }
+  else { await DEL('/api/favorite/' + animal.id); toast('已取消收藏'); }
+  favored = !favored; renderFav();
+}
+function goApply() { location.href = 'apply.html?id=' + animal.id + '&name=' + encodeURIComponent(animal.name); }
+
+load();
+</script>
+</body>
+</html>

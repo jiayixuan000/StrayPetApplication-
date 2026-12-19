@@ -1,0 +1,28 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "流浪动物救助主模块"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "流浪动物救助平台入口"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "流浪动物救助"
+    },
+    {
+      "name": "need_internet_reason",
+      "value": "需要网络连接以访问服务器数据"
+    },
+    {
+      "name": "permission_internet_reason",
+      "value": "用于访问平台数据、上传图片等网络功能"
+    },
+    {
+      "name": "permission_media_reason",
+      "value": "用于选择相册图片上传动物照片与回访照片"
+    }
+  ]
+}

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>流浪猫狗领养系统 - 登录</title>
+<link rel="stylesheet" href="css/common.css">
+</head>
+<body>
+<div class="login-wrap">
+  <div class="login-card">
+    <div class="login-logo"><span class="paw">🐾</span></div>
+    <div class="login-title">流浪猫狗领养系统</div>
+    <div class="login-sub">HarmonyOS · Spring Boot · MyBatis-Plus 前后端分离演示</div>
+
+    <div class="login-tabs">
+      <div class="active" id="tabLogin" onclick="switchTab('login')">账号登录</div>
+      <div id="tabReg" onclick="switchTab('reg')">注册账号</div>
+    </div>
+
+    <div class="err-box" id="errBox"></div>
+
+    <!-- 登录表单 -->
+    <div id="loginForm">
+      <div class="field">
+        <label>用户名</label>
+        <input id="loginUser" placeholder="student / volunteer / admin" autocomplete="username">
+      </div>
+      <div class="field">
+        <label>密码</label>
+        <input id="loginPwd" type="password" placeholder="123456" autocomplete="current-password">
+      </div>
+      <button class="btn btn-primary btn-block" onclick="doLogin()">登 录</button>
+    </div>
+
+    <!-- 注册表单 -->
+    <div id="regForm" style="display:none">
+      <div class="field">
+        <label>用户名</label>
+        <input id="regUser" placeholder="用于登录的账号">
+      </div>
+      <div class="field">
+        <label>密码</label>
+        <input id="regPwd" type="password" placeholder="至少 6 位">
+      </div>
+      <div class="field">
+        <label>昵称</label>
+        <input id="regNick" placeholder="对外展示的昵称">
+      </div>
+      <div class="field">
+        <label>手机号（选填）</label>
+        <input id="regPhone">
+      </div>
+      <button class="btn btn-primary btn-block" onclick="doRegister()">注 册</button>
+    </div>
+
+    <div class="login-tip">演示账号：student / volunteer / admin，密码均为 123456<br>注册账号默认为「学生」角色</div>
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script>
+function switchTab(t) {
+  document.getElementById('tabLogin').classList.toggle('active', t === 'login');
+  document.getElementById('tabReg').classList.toggle('active', t === 'reg');
+  document.getElementById('loginForm').style.display = t === 'login' ? '' : 'none';
+  document.getElementById('regForm').style.display = t === 'reg' ? '' : 'none';
+  hideErr();
+}
+function showErr(msg) {
+  const b = document.getElementById('errBox');
+  b.textContent = msg; b.style.display = 'block';
+}
+function hideErr() { document.getElementById('errBox').style.display = 'none'; }
+
+async function doLogin() {
+  hideErr();
+  const username = document.getElementById('loginUser').value.trim();
+  const password = document.getElementById('loginPwd').value;
+  if (!username || !password) return showErr('请输入用户名和密码');
+  try {
+    const data = await api('POST', '/api/auth/login', { username, password });
+    setLogin(data);
+    location.href = 'main.html';
+  } catch (e) { showErr(e.message); }
+}
+
+async function doRegister() {
+  hideErr();
+  const username = document.getElementById('regUser').value.trim();
+  const password = document.getElementById('regPwd').value;
+  const nickname = document.getElementById('regNick').value.trim();
+  const phone = document.getElementById('regPhone').value.trim();
+  if (!username || !password) return showErr('请输入用户名和密码');
+  try {
+    await api('POST', '/api/auth/register', { username, password, nickname, phone });
+    toast('注册成功，请登录');
+    document.getElementById('loginUser').value = username;
+    document.getElementById('loginPwd').value = password;
+    switchTab('login');
+  } catch (e) { showErr(e.message); }
+}
+
+document.getElementById('loginPwd').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+
+// 已登录直接进入主界面
+if (getLogin()) location.href = 'main.html';
+</script>
+</body>
+</html>

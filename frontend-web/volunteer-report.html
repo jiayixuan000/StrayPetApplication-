@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>救助接单 - 流浪猫狗领养系统</title>
+<link rel="stylesheet" href="css/common.css">
+</head>
+<body>
+<div class="page">
+  <div class="page-title">流浪上报处理</div>
+  <div class="chip-row">
+    <span class="chip on" data-v="">全部</span>
+    <span class="chip" data-v="待处理">待处理</span>
+    <span class="chip" data-v="已接单">已接单</span>
+    <span class="chip" data-v="已完成">已完成</span>
+  </div>
+  <table class="list">
+    <thead><tr>
+      <th>编号</th><th>种类</th><th>位置</th><th>描述</th><th>照片</th><th>状态</th><th>接单志愿者</th><th>上报时间</th><th>操作</th>
+    </tr></thead>
+    <tbody id="tbody"></tbody>
+  </table>
+  <div class="empty" id="empty" style="display:none">暂无符合条件的上报</div>
+</div>
+
+<script src="js/api.js"></script>
+<script>
+requireLogin();
+const me = getLogin();
+let status = '';
+
+document.querySelectorAll('.chip').forEach(c => {
+  c.onclick = () => {
+    document.querySelectorAll('.chip').forEach(x => x.classList.remove('on'));
+    c.classList.add('on');
+    status = c.dataset.v;
+    load();
+  };
+});
+
+async function load() {
+  const list = await GET('/api/report' + (status ? '?status=' + encodeURIComponent(status) : ''));
+  const tb = document.getElementById('tbody');
+  tb.innerHTML = '';
+  document.getElementById('empty').style.display = list.length ? 'none' : 'block';
+  list.forEach(r => {
+    const tr = document.createElement('tr');
+    const acts = [];
+    if (r.status === '待处理') {
+      acts.push('<button class="btn btn-sm btn-primary" onclick="accept(' + r.id + ')">接单救助</button>');
+    } else if (r.status === '已接单') {
+      acts.push('<button class="btn btn-sm btn-plain" onclick="finish(' + r.id + ')">标记救助完成</button>');
+    }
+    tr.innerHTML =
+      '<td>#' + r.id + '</td>' +
+      '<td>' + (r.species || '—') + '</td>' +
+      '<td>' + (r.location || '—') + '</td>' +
+      '<td style="max-width:220px">' + (r.description || '—') + '</td>' +
+      '<td>' + (r.image ? '<img src="' + imgUrl(r.image) + '" style="width:54px;height:54px;object-fit:cover;border-radius:8px">' : '<span class="muted">无</span>') + '</td>' +
+      '<td><span class="' + stClass(r.status) + '">' + r.status + '</span></td>' +
+      '<td>' + (r.volunteerId ? ('#' + r.volunteerId + (r.volunteerId === me.id ? '（我）' : '')) : '—') + '</td>' +
+      '<td class="muted">' + (r.createdAt || '—') + '</td>' +
+      '<td style="white-space:nowrap">' + (acts.join(' ') || '—') + '</td>';
+    tb.appendChild(tr);
+  });
+}
+
+async function accept(id) {
+  try {
+    await PUT('/api/report/' + id + '/accept');
+    toast('接单成功，请尽快前往救助');
+    load();
+  } catch (e) { toast(e.message, false); load(); }
+}
+async function finish(id) {
+  await PUT('/api/report/' + id + '/status', { status: '已完成' });
+  toast('已标记完成，系统已通知上报人');
+  load();
+}
+
+load();
+</script>
+</body>
+</html>

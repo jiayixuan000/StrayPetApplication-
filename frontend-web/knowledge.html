@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>养宠科普 - 流浪猫狗领养系统</title>
+<link rel="stylesheet" href="css/common.css">
+</head>
+<body>
+<div class="page" style="max-width:860px">
+  <div class="page-title">养宠科普</div>
+  <div class="card" id="list">加载中…</div>
+</div>
+
+<script src="js/api.js"></script>
+<script>
+async function load() {
+  const list = await GET('/api/knowledge');
+  const el = document.getElementById('list');
+  if (!list.length) { el.innerHTML = '<div class="empty">暂无科普内容</div>'; return; }
+  el.innerHTML = list.map(k =>
+    '<div class="kn-item" onclick="location.href=\'knowledge-detail.html?id=' + k.id + '\'">' +
+      '<div class="t">' + k.title + ' <span class="st st-info">' + (k.category || '综合') + '</span></div>' +
+      '<div class="d">' + (k.content || '').slice(0, 60) + '…</div>' +
+    '</div>').join('');
+}
+load();
+</script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>档案审核 - 流浪猫狗领养系统</title>
+<link rel="stylesheet" href="css/common.css">
+</head>
+<body>
+<div class="page">
+  <div class="page-title">动物档案审核</div>
+  <table class="list">
+    <thead><tr>
+      <th>编号</th><th>照片</th><th>名称</th><th>种类</th><th>发布者</th><th>描述摘要</th><th>提交时间</th><th>操作</th>
+    </tr></thead>
+    <tbody id="tbody"></tbody>
+  </table>
+  <div class="empty" id="empty" style="display:none">没有待审核的档案 🎉</div>
+</div>
+
+<script src="js/api.js"></script>
+<script>
+requireLogin();
+async function load() {
+  const list = await GET('/api/animal/pending');
+  const tb = document.getElementById('tbody');
+  tb.innerHTML = '';
+  document.getElementById('empty').style.display = list.length ? 'none' : 'block';
+  list.forEach(a => {
+    const tr = document.createElement('tr');
+    const cover = coverOf(a);
+    tr.innerHTML =
+      '<td>#' + a.id + '</td>' +
+      '<td>' + (cover ? '<img src="' + imgUrl(cover) + '" style="width:54px;height:54px;object-fit:cover;border-radius:8px">' : '—') + '</td>' +
+      '<td><b>' + a.name + '</b></td>' +
+      '<td>' + a.species + '</td>' +
+      '<td>用户 #' + (a.publisherId || '—') + '</td>' +
+      '<td style="max-width:300px">' + (a.description || '—').slice(0, 50) + '…</td>' +
+      '<td class="muted">' + (a.createdAt || '—') + '</td>' +
+      '<td style="white-space:nowrap">' +
+        '<button class="btn btn-sm btn-primary" onclick="audit(' + a.id + ',1)">✅ 通过上架</button> ' +
+        '<button class="btn btn-sm btn-danger" onclick="audit(' + a.id + ',2)">❌ 下架</button> ' +
+        '<button class="btn btn-sm btn-plain" onclick="viewDetail(' + a.id + ')">详情</button>' +
+      '</td>';
+    tb.appendChild(tr);
+  });
+}
+async function audit(id, act) {
+  await PUT('/api/animal/' + id + '/audit', { audit: act });
+  toast(act === 1 ? '已通过并上架' : '已下架');
+  load();
+}
+function viewDetail(id) { location.href = 'animal-detail.html?id=' + id; }
+load();
+</script>
+</body>
+</html>

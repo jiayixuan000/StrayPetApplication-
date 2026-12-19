@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>科普详情 - 流浪猫狗领养系统</title>
+<link rel="stylesheet" href="css/common.css">
+</head>
+<body>
+<div class="page" style="max-width:760px">
+  <div class="page-title">科普详情</div>
+  <div class="card" id="body">加载中…</div>
+  <div style="text-align:center"><button class="btn btn-plain" onclick="history.back()">← 返回</button></div>
+</div>
+
+<script src="js/api.js"></script>
+<script>
+async function load() {
+  const id = new URLSearchParams(location.search).get('id');
+  const k = await GET('/api/knowledge/' + id);
+  document.getElementById('body').innerHTML =
+    '<h2 style="margin-bottom:10px">' + k.title + ' <span class="st st-info">' + (k.category || '') + '</span></h2>' +
+    '<div class="muted mb">' + (k.createdAt || '') + '</div>' +
+    '<div style="line-height:2;font-size:15px;white-space:pre-wrap">' + (k.content || '暂无内容') + '</div>' +
+    (k.videoUrl ? '<div class="mt"><a class="btn btn-sm btn-primary" target="_blank" href="' + imgUrl(k.videoUrl) + '">▶ 播放科普视频</a></div>' : '');
+}
+load();
+</script>
+</body>
+</html>

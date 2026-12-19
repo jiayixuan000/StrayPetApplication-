@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>用户管理 - 流浪猫狗领养系统</title>
+<link rel="stylesheet" href="css/common.css">
+</head>
+<body>
+<div class="page">
+  <div class="page-title">用户管理</div>
+  <table class="list">
+    <thead><tr>
+      <th>ID</th><th>用户名</th><th>昵称</th><th>手机号</th><th>邮箱</th><th>角色</th><th>状态</th><th>操作</th>
+    </tr></thead>
+    <tbody id="tbody"></tbody>
+  </table>
+</div>
+
+<script src="js/api.js"></script>
+<script>
+requireLogin();
+async function load() {
+  const list = await GET('/api/user');
+  const tb = document.getElementById('tbody');
+  tb.innerHTML = '';
+  list.forEach(u => {
+    const tr = document.createElement('tr');
+    tr.innerHTML =
+      '<td>#' + u.id + '</td>' +
+      '<td>' + u.username + '</td>' +
+      '<td>' + (u.nickname || '—') + '</td>' +
+      '<td>' + (u.phone || '—') + '</td>' +
+      '<td>' + (u.email || '—') + '</td>' +
+      '<td><span class="role-tag">' + roleName(u.role) + '</span></td>' +
+      '<td><span class="' + (u.status === 1 ? 'st st-bad' : 'st st-ok') + '">' + (u.status === 1 ? '已封禁' : '正常') + '</span></td>' +
+      '<td style="white-space:nowrap">' +
+        '<select onchange="setRole(' + u.id + ',this.value)" ' +
+          (u.id === getLogin().id ? 'disabled' : '') + '>' +
+          '<option value="0"' + (u.role === 0 ? ' selected' : '') + '>学生</option>' +
+          '<option value="1"' + (u.role === 1 ? ' selected' : '') + '>志愿者</option>' +
+          '<option value="2"' + (u.role === 2 ? ' selected' : '') + '>管理员</option>' +
+        '</select> ' +
+        (u.status === 1
+          ? '<button class="btn btn-sm btn-plain" onclick="setStatus(' + u.id + ',0)">解封</button>'
+          : '<button class="btn btn-sm btn-danger" onclick="setStatus(' + u.id + ',1)">封禁</button>') +
+      '</td>';
+    tb.appendChild(tr);
+  });
+}
+async function setRole(id, role) {
+  try {
+    await PUT('/api/user/' + id + '/role', { role: Number(role) });
+    toast('角色已更新');
+  } catch (e) { toast(e.message, false); }
+}
+async function setStatus(id, status) {
+  await PUT('/api/user/' + id + '/status', { status });
+  toast(status === 1 ? '已封禁' : '已解封');
+  load();
+}
+load();
+</script>
+</body>
+</html>

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>领养审核 - 流浪猫狗领养系统</title>
+<link rel="stylesheet" href="css/common.css">
+</head>
+<body>
+<div class="page">
+  <div class="page-title">领养申请审核</div>
+  <div class="chip-row">
+    <span class="chip on" data-v="">全部</span>
+    <span class="chip" data-v="待审核">待审核</span>
+    <span class="chip" data-v="通过">已通过</span>
+    <span class="chip" data-v="驳回">已驳回</span>
+  </div>
+  <table class="list">
+    <thead><tr>
+      <th>编号</th><th>动物</th><th>申请人</th><th>居住情况</th><th>养宠经验</th><th>承诺</th><th>状态</th><th>申请时间</th><th>操作</th>
+    </tr></thead>
+    <tbody id="tbody"></tbody>
+  </table>
+  <div class="empty" id="empty" style="display:none">暂无符合条件的申请</div>
+</div>
+
+<!-- 驳回弹窗 -->
+<div class="mask" id="rejectMask">
+  <div class="modal">
+    <h3>驳回申请</h3>
+    <div class="field"><label>驳回理由（会通知申请人）</label><textarea id="rejectReason" rows="3"></textarea></div>
+    <div class="modal-actions">
+      <button class="btn btn-plain" onclick="closeReject()">取消</button>
+      <button class="btn btn-danger" onclick="confirmReject()">确认驳回</button>
+    </div>
+  </div>
+</div>
+
+<!-- 回访弹窗 -->
+<div class="mask" id="fuMask">
+  <div class="modal">
+    <h3>回访记录</h3>
+    <div id="fuList" style="max-height:200px;overflow:auto"></div>
+    <hr style="border:none;border-top:1px dashed var(--border);margin:14px 0">
+    <div class="field"><label>回访轮次</label>
+      <select id="fuRound"><option value="1">第 1 轮 · 一周</option><option value="2">第 2 轮 · 一月</option><option value="3">第 3 轮 · 三月</option></select></div>
+    <div class="field"><label>回访内容</label><textarea id="fuContent" rows="3"></textarea></div>
+    <div class="modal-actions">
+      <button class="btn btn-plain" onclick="closeFu()">关闭</button>
+      <button class="btn btn-primary" onclick="addFu()">添加回访记录</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script>
+requireLogin();
+let status = '', rejectId = null, fuId = null;
+
+document.querySelectorAll('.chip').forEach(c => {
+  c.onclick = () => {
+    document.querySelectorAll('.chip').forEach(x => x.classList.remove('on'));
+    c.classList.add('on');
+    status = c.dataset.v;
+    load();
+  };
+});
+
+async function load() {
+  const list = await GET('/api/adoption' + (status ? '?status=' + encodeURIComponent(status) : ''));
+  const tb = document.getElementById('tbody');
+  tb.innerHTML = '';
+  document.getElementById('empty').style.display = list.length ? 'none' : 'block';
+  list.forEach(a => {
+    const tr = document.createElement('tr');
+    const acts = [];
+    if (a.status === '待审核') {
+      acts.push('<button class="btn btn-sm btn-primary" onclick="audit(' + a.id + ',\'通过\')">通过</button>');
+      acts.push('<button class="btn btn-sm btn-danger" onclick="openReject(' + a.id + ')">驳回</button>');
+    }
+    if (a.status === '通过') {
+      acts.push('<button class="btn btn-sm btn-plain" onclick="openFu(' + a.id + ')">回访</button>');
+    }
+    tr.innerHTML =
+      '<td>#' + a.id + '</td>' +
+      '<td>动物 #' + a.animalId + '</td>' +
+      '<td>用户 #' + a.userId + '</td>' +
+      '<td style="max-width:200px">' + (a.dormitory || '—') + '</td>' +
+      '<td style="max-width:200px">' + (a.experience || '—') + '</td>' +
+      '<td>' + (a.promise ? '✅' : '❌') + '</td>' +
+      '<td><span class="' + stClass(a.status) + '">' + a.status + '</span></td>' +
+      '<td class="muted">' + (a.createdAt || '—') + '</td>' +
+      '<td style="white-space:nowrap">' + (acts.join(' ') || '—') + (a.rejectReason ? '<div class="muted">理由：' + a.rejectReason + '</div>' : '') + '</td>';
+    tb.appendChild(tr);
+  });
+}
+
+async function audit(id, act) {
+  await PUT('/api/adoption/' + id + '/audit', { audit: act });
+  toast('已' + act + '，系统已通知申请人');
+  load();
+}
+function openReject(id) { rejectId = id; document.getElementById('rejectMask').classList.add('show'); }
+function closeReject() { document.getElementById('rejectMask').classList.remove('show'); }
+async function confirmReject() {
+  const reason = document.getElementById('rejectReason').value.trim();
+  if (!reason) return toast('请填写驳回理由', false);
+  await PUT('/api/adoption/' + rejectId + '/audit', { audit: '驳回', rejectReason: reason });
+  closeReject();
+  toast('已驳回，系统已通知申请人');
+  load();
+}
+
+async function openFu(id) {
+  fuId = id;
+  const list = await GET('/api/adoption/' + id + '/followUps');
+  const names = ['', '一周', '一月', '三月'];
+  document.getElementById('fuList').innerHTML = list.length
+    ? list.map(f => '<div class="mb" style="font-size:13px">第' + f.round + '轮（' + names[f.round] + '）· ' + (f.createdAt || '') + '<br>' + (f.content || '') + '</div>').join('<hr style="border:none;border-top:1px dashed var(--border)">')
+    : '<div class="empty">还没有回访记录</div>';
+  document.getElementById('fuMask').classList.add('show');
+}
+function closeFu() { document.getElementById('fuMask').classList.remove('show'); }
+async function addFu() {
+  const round = Number(document.getElementById('fuRound').value);
+  const content = document.getElementById('fuContent').value.trim();
+  if (!content) return toast('请填写回访内容', false);
+  await POST('/api/adoption/' + fuId + '/followUp', { round, content });
+  toast('回访记录已添加，已提醒领养人');
+  openFu(fuId);
+  document.getElementById('fuContent').value = '';
+}
+
+load();
+</script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>我的上报 - 流浪猫狗领养系统</title>
+<link rel="stylesheet" href="css/common.css">
+</head>
+<body>
+<div class="page">
+  <div class="page-title">我的上报记录</div>
+  <table class="list">
+    <thead><tr>
+      <th>编号</th><th>种类</th><th>位置</th><th>描述</th><th>照片</th><th>状态</th><th>提交时间</th>
+    </tr></thead>
+    <tbody id="tbody"></tbody>
+  </table>
+  <div class="empty" id="empty" style="display:none">暂无上报记录</div>
+</div>
+
+<script src="js/api.js"></script>
+<script>
+requireLogin();
+async function load() {
+  const list = await GET('/api/report/mine');
+  const tb = document.getElementById('tbody');
+  tb.innerHTML = '';
+  document.getElementById('empty').style.display = list.length ? 'none' : 'block';
+  list.forEach(r => {
+    const tr = document.createElement('tr');
+    tr.innerHTML =
+      '<td>#' + r.id + '</td>' +
+      '<td>' + (r.species || '—') + '</td>' +
+      '<td>' + (r.location || '—') + '</td>' +
+      '<td style="max-width:260px">' + (r.description || '—') + '</td>' +
+      '<td>' + (r.image ? '<img src="' + imgUrl(r.image) + '" style="width:54px;height:54px;object-fit:cover;border-radius:8px">' : '<span class="muted">无</span>') + '</td>' +
+      '<td><span class="' + stClass(r.status) + '">' + r.status + '</span></td>' +
+      '<td class="muted">' + (r.createdAt || '—') + '</td>';
+    tb.appendChild(tr);
+  });
+}
+load();
+</script>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>流浪猫狗领养系统</title>
+<link rel="stylesheet" href="css/common.css">
+</head>
+<body>
+<div class="frame">
+  <!-- 左侧菜单 -->
+  <aside class="sidebar">
+    <div class="brand"><span class="paw">🐾</span><b>流浪猫狗领养系统</b></div>
+    <nav class="menu" id="menu"></nav>
+  </aside>
+
+  <!-- 右侧主体 -->
+  <div class="main">
+    <header class="topbar">
+      <div class="crumb" id="crumb">首页</div>
+      <div class="topbar-right">
+        <div class="msg-entry" title="消息通知" onclick="openPage('message.html','消息通知')">✉<span class="badge" id="msgBadge">0</span></div>
+        <div class="user-chip">
+          <span>👤 <b id="userName">-</b></span>
+          <span class="role-tag" id="userRole">-</span>
+          <a href="javascript:logout()" style="color:var(--muted);font-size:13px">退出</a>
+        </div>
+      </div>
+    </header>
+    <iframe class="content-frame" id="content" src="home.html"></iframe>
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script>
+// 菜单配置：按角色过滤（role: 0 学生 / 1 志愿者 / 2 管理员）
+const MENUS = [
+  { group: '浏览与互动', items: [
+    { page: 'home.html', name: '首页档案', icon: '🏠', roles: [0, 1, 2] },
+    { page: 'knowledge.html', name: '养宠科普', icon: '📖', roles: [0, 1, 2] },
+    { page: 'favorite.html', name: '我的收藏', icon: '⭐', roles: [0, 1, 2] },
+    { page: 'message.html', name: '消息通知', icon: '✉️', roles: [0, 1, 2] },
+    { page: 'profile.html', name: '个人资料', icon: '👤', roles: [0, 1, 2] },
+  ]},
+  { group: '救助参与', items: [
+    { page: 'report.html', name: '流浪上报', icon: '📣', roles: [0, 1] },
+    { page: 'my-reports.html', name: '我的上报', icon: '📋', roles: [0, 1] },
+    { page: 'my-adoptions.html', name: '我的领养', icon: '🐱', roles: [0, 1] },
+  ]},
+  { group: '志愿者工作台', items: [
+    { page: 'volunteer-animal.html', name: '动物档案管理', icon: '🗂️', roles: [1, 2] },
+    { page: 'volunteer-adoption.html', name: '领养审核', icon: '✅', roles: [1, 2] },
+    { page: 'volunteer-report.html', name: '救助接单', icon: '🚑', roles: [1, 2] },
+  ]},
+  { group: '管理员工作台', items: [
+    { page: 'admin-animal.html', name: '档案审核', icon: '🔎', roles: [2] },
+    { page: 'admin-user.html', name: '用户管理', icon: '👥', roles: [2] },
+    { page: 'admin-announcement.html', name: '公告管理', icon: '📢', roles: [2] },
+    { page: 'admin-stats.html', name: '数据统计', icon: '📊', roles: [2] },
+  ]},
+];
+
+const login = getLogin();
+if (!login) location.href = 'index.html';
+document.getElementById('userName').textContent = login.nickname || login.username;
+document.getElementById('userRole').textContent = roleName(login.role);
+
+// 渲染菜单
+const menuEl = document.getElementById('menu');
+MENUS.forEach(g => {
+  const items = g.items.filter(i => i.roles.includes(login.role));
+  if (!items.length) return;
+  const gp = document.createElement('div');
+  gp.className = 'menu-group'; gp.textContent = g.group;
+  menuEl.appendChild(gp);
+  items.forEach(i => {
+    const a = document.createElement('a');
+    a.href = 'javascript:openPage("' + i.page + '","' + i.name + '")';
+    a.dataset.page = i.page;
+    a.innerHTML = '<span>' + i.icon + '</span><span>' + i.name + '</span>';
+    menuEl.appendChild(a);
+  });
+});
+
+function openPage(page, name) {
+  document.getElementById('content').src = page;
+  document.getElementById('crumb').textContent = name;
+  menuEl.querySelectorAll('a').forEach(a => a.classList.toggle('active', a.dataset.page === page));
+  // 地址栏便于分享
+  try { history.replaceState(null, '', 'main.html?page=' + encodeURIComponent(page)); } catch (e) {}
+}
+// 支持 main.html?page=xxx.html 直达
+const q = new URLSearchParams(location.search).get('page');
+if (q) {
+  const found = MENUS.flatMap(g => g.items).find(i => i.page === q);
+  openPage(q, found ? found.name : '页面');
+} else {
+  openPage('home.html', '首页档案');
+}
+
+// 未读消息角标轮询
+async function refreshBadge() {
+  try {
+    const d = await GET('/api/notification/unreadCount');
+    const b = document.getElementById('msgBadge');
+    b.textContent = d.count;
+    b.style.display = d.count > 0 ? 'block' : 'none';
+  } catch (e) {}
+}
+refreshBadge();
+setInterval(refreshBadge, 10000);
+</script>
+</body>
+</html>

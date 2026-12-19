@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.straypet.mapper.ReportMapper">
+
+    <!-- t_report 列映射（本表通用 CRUD 由 MyBatis-Plus BaseMapper 启动时自动注入，
+         此 resultMap 供自定义 SQL / 复杂联表查询扩展使用） -->
+    <resultMap id="BaseResultMap" type="com.straypet.pojo.entity.Report">
+        <id column="id" jdbcType="BIGINT" property="id"/>
+        <result column="user_id" jdbcType="BIGINT" property="userId"/>
+        <result column="species" jdbcType="VARCHAR" property="species"/>
+        <result column="location" jdbcType="VARCHAR" property="location"/>
+        <result column="description" jdbcType="VARCHAR" property="description"/>
+        <result column="image" jdbcType="VARCHAR" property="image"/>
+        <result column="status" jdbcType="VARCHAR" property="status"/>
+        <result column="volunteer_id" jdbcType="BIGINT" property="volunteerId"/>
+        <result column="created_at" jdbcType="TIMESTAMP" property="createdAt"/>
+    </resultMap>
+
+    <!-- 扩展查询示例：全列查询（语句 id 已避开 MP 内置方法名） -->
+    <sql id="Base_Column_List">
+        id, user_id, species, location, description, image, status, volunteer_id, created_at
+    </sql>
+
+    <select id="selectAllRecords" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from t_report
+        order by created_at desc
+    </select>
+
+</mapper>

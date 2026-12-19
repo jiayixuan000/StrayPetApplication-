@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>我的领养 - 流浪猫狗领养系统</title>
+<link rel="stylesheet" href="css/common.css">
+</head>
+<body>
+<div class="page">
+  <div class="page-title">我的领养申请</div>
+  <table class="list">
+    <thead><tr>
+      <th>编号</th><th>动物</th><th>居住情况</th><th>养宠经验</th><th>承诺</th><th>状态</th><th>驳回理由</th><th>申请时间</th>
+    </tr></thead>
+    <tbody id="tbody"></tbody>
+  </table>
+  <div class="empty" id="empty" style="display:none">还没有提交过领养申请</div>
+</div>
+
+<script src="js/api.js"></script>
+<script>
+requireLogin();
+async function load() {
+  const list = await GET('/api/adoption/mine');
+  const tb = document.getElementById('tbody');
+  tb.innerHTML = '';
+  document.getElementById('empty').style.display = list.length ? 'none' : 'block';
+  list.forEach(a => {
+    const tr = document.createElement('tr');
+    tr.innerHTML =
+      '<td>#' + a.id + '</td>' +
+      '<td>动物 #' + a.animalId + '</td>' +
+      '<td style="max-width:220px">' + (a.dormitory || '—') + '</td>' +
+      '<td style="max-width:220px">' + (a.experience || '—') + '</td>' +
+      '<td>' + (a.promise ? '✅' : '❌') + '</td>' +
+      '<td><span class="' + stClass(a.status) + '">' + a.status + '</span></td>' +
+      '<td style="max-width:180px">' + (a.rejectReason || '—') + '</td>' +
+      '<td class="muted">' + (a.createdAt || '—') + '</td>';
+    tb.appendChild(tr);
+  });
+}
+load();
+</script>
+</body>
+</html>

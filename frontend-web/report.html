@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>流浪上报 - 流浪猫狗领养系统</title>
+<link rel="stylesheet" href="css/common.css">
+</head>
+<body>
+<div class="page" style="max-width:680px">
+  <div class="page-title">流浪动物上报</div>
+  <div class="card">
+    <div class="field">
+      <label>动物种类</label>
+      <select id="species">
+        <option value="猫">猫</option>
+        <option value="狗">狗</option>
+        <option value="其他">其他</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>发现位置 <span class="muted">（尽量具体：楼栋、花坛、门口等）</span></label>
+      <input id="location" placeholder="例如：东门快递点旁花坛">
+    </div>
+    <div class="field">
+      <label>情况描述</label>
+      <textarea id="description" rows="3" placeholder="伤情、数量、是否有项圈等"></textarea>
+    </div>
+    <div class="field">
+      <label>现场照片（选填，最多 1 张）</label>
+      <input type="file" id="photo" accept="image/*">
+      <div class="muted mt" id="photoTip">提交前点击「上传照片」获取图片链接</div>
+      <div id="photoPreview" class="photos mt"></div>
+      <button class="btn btn-sm btn-plain mt" onclick="uploadPhoto()">上传照片</button>
+    </div>
+    <div style="display:flex;gap:12px">
+      <button class="btn btn-plain" onclick="location.href='my-reports.html'">我的上报</button>
+      <button class="btn btn-primary" style="flex:1" onclick="submit()">提交上报</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script>
+requireLogin();
+let imageUrl = '';
+async function uploadPhoto() {
+  const f = document.getElementById('photo').files[0];
+  if (!f) return toast('请先选择照片', false);
+  try {
+    imageUrl = await uploadImage(f);
+    document.getElementById('photoTip').textContent = '已上传：' + imageUrl;
+    document.getElementById('photoPreview').innerHTML = '<img src="' + imgUrl(imageUrl) + '">';
+    toast('照片上传成功');
+  } catch (e) { toast(e.message, false); }
+}
+async function submit() {
+  const body = {
+    species: document.getElementById('species').value,
+    location: document.getElementById('location').value.trim(),
+    description: document.getElementById('description').value.trim(),
+    image: imageUrl || null
+  };
+  if (!body.location) return toast('请填写发现位置', false);
+  try {
+    await POST('/api/report', body);
+    toast('上报成功，志愿者会尽快接单救助');
+    setTimeout(() => location.href = 'my-reports.html', 900);
+  } catch (e) { toast(e.message, false); }
+}
+</script>
+</body>
+</html>

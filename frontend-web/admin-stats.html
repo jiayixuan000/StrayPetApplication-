@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>数据统计 - 流浪猫狗领养系统</title>
+<link rel="stylesheet" href="css/common.css">
+</head>
+<body>
+<div class="page">
+  <div class="page-title">平台数据看板</div>
+  <div class="stats-grid" id="grid">加载中…</div>
+  <div class="card mt">
+    <b>📋 说明</b>
+    <div class="muted" style="line-height:1.9;margin-top:6px">
+      本月上报：本月新提交流浪上报的数量；<br>
+      已成功领养 / 待领养：动物档案按状态统计（待领养仅统计已通过审核的档案）；<br>
+      待办事项：待审核档案、待审核领养申请、待处理上报，可点击左侧对应菜单处理。
+    </div>
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script>
+requireLogin();
+async function load() {
+  const d = await GET('/api/stats');
+  const items = [
+    [d.monthReport, '本月上报'],
+    [d.adopted, '已成功领养'],
+    [d.adoptable, '当前待领养'],
+    [d.totalAnimal, '动物档案总量'],
+    [d.totalUser, '注册用户'],
+    [d.totalVolunteer, '志愿者'],
+    [d.pendingAnimal, '待审核档案'],
+    [d.pendingAdoption, '待审核申请'],
+    [d.pendingReport, '待处理上报'],
+  ];
+  document.getElementById('grid').innerHTML = items.map(([n, label]) =>
+    '<div class="stat-card"><div class="num">' + (n == null ? '-' : n) + '</div><div class="label">' + label + '</div></div>'
+  ).join('');
+}
+load();
+</script>
+</body>
+</html>

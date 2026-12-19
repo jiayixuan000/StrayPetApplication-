@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>申请领养 - 流浪猫狗领养系统</title>
+<link rel="stylesheet" href="css/common.css">
+</head>
+<body>
+<div class="page" style="max-width:640px">
+  <div class="page-title">申请领养</div>
+  <div class="card">
+    <div class="kv mb">
+      <div class="item"><div class="k">申请领养</div><div class="v" id="animalName">-</div></div>
+    </div>
+    <div class="field">
+      <label>宿舍 / 居住情况 <span class="muted">（必填：说明居住环境是否允许养宠）</span></label>
+      <textarea id="dormitory" rows="3" placeholder="例如：紫荆公寓 3 栋，单间，室友同意养猫"></textarea>
+    </div>
+    <div class="field">
+      <label>养宠经验 <span class="muted">（必填：曾经或现在饲养过的宠物情况）</span></label>
+      <textarea id="experience" rows="3" placeholder="例如：在家养过两年猫，熟悉基本护理"></textarea>
+    </div>
+    <div class="field">
+      <label><input type="checkbox" id="promise" checked style="width:auto;margin-right:6px">我承诺不离不弃、不弃养，接受志愿者定期回访</label>
+    </div>
+    <div style="display:flex;gap:12px">
+      <button class="btn btn-plain" onclick="history.back()">取消</button>
+      <button class="btn btn-primary" style="flex:1" onclick="submit()">提交申请</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script>
+requireLogin();
+const params = new URLSearchParams(location.search);
+document.getElementById('animalName').textContent = decodeURIComponent(params.get('name') || '');
+const animalId = Number(params.get('id'));
+
+async function submit() {
+  const dormitory = document.getElementById('dormitory').value.trim();
+  const experience = document.getElementById('experience').value.trim();
+  const promise = document.getElementById('promise').checked ? 1 : 0;
+  if (!dormitory || !experience) return toast('请填写居住情况与养宠经验', false);
+  try {
+    await POST('/api/adoption', { animalId, dormitory, experience, promise });
+    toast('申请已提交，等待审核');
+    setTimeout(() => location.href = 'my-adoptions.html', 900);
+  } catch (e) { toast(e.message, false); }
+}
+</script>
+</body>
+</html>

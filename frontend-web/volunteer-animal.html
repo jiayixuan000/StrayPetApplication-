@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>动物档案管理 - 流浪猫狗领养系统</title>
+<link rel="stylesheet" href="css/common.css">
+</head>
+<body>
+<div class="page">
+  <div class="page-title">动物档案管理</div>
+  <div class="toolbar">
+    <button class="btn btn-primary" onclick="openEdit(null)">+ 发布新档案</button>
+    <span class="muted">发布的档案需管理员审核通过后对外展示</span>
+  </div>
+  <table class="list">
+    <thead><tr>
+      <th>编号</th><th>照片</th><th>名称</th><th>种类</th><th>年龄/性别</th><th>状态</th><th>审核</th><th>操作</th>
+    </tr></thead>
+    <tbody id="tbody"></tbody>
+  </table>
+  <div class="empty" id="empty" style="display:none">你还没有发布过档案</div>
+</div>
+
+<!-- 新增/编辑弹窗 -->
+<div class="mask" id="mask">
+  <div class="modal">
+    <h3 id="modalTitle">发布新档案</h3>
+    <div class="field"><label>名称</label><input id="fName"></div>
+    <div class="field"><label>种类</label>
+      <select id="fSpecies"><option value="猫">猫</option><option value="狗">狗</option></select></div>
+    <div class="field"><label>年龄</label><input id="fAge" placeholder="约 2 岁"></div>
+    <div class="field"><label>性别</label>
+      <select id="fGender"><option value="公">公</option><option value="母">母</option></select></div>
+    <div class="field"><label>毛色</label><input id="fFur"></div>
+    <div class="field"><label>性格</label><input id="fPersonality"></div>
+    <div class="field"><label>救助地点</label><input id="fLocation"></div>
+    <div class="field"><label>疫苗 / 驱虫 / 绝育</label>
+      <label style="display:inline-flex;gap:16px;font-size:13px">
+        <input type="checkbox" id="fVaccine" style="width:auto">疫苗
+        <input type="checkbox" id="fDeworming" style="width:auto">驱虫
+        <input type="checkbox" id="fNeutered" style="width:auto">绝育
+      </label></div>
+    <div class="field"><label>描述</label><textarea id="fDesc" rows="3"></textarea></div>
+    <div class="field"><label>照片（可多选，逐张上传）</label>
+      <input type="file" id="fPhotos" accept="image/*" multiple>
+      <button class="btn btn-sm btn-plain mt" onclick="uploadOne()">上传所选照片</button>
+      <div class="muted" id="fPhotoTip">已上传 0 张</div>
+      <div id="fPhotoPreview" class="photos"></div>
+    </div>
+    <div class="field"><label>初始状态</label>
+      <select id="fStatus"><option value="待领养">待领养</option><option value="救助中">救助中</option></select></div>
+    <div class="modal-actions">
+      <button class="btn btn-plain" onclick="closeEdit()">取消</button>
+      <button class="btn btn-primary" onclick="saveAnimal()">保存</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script>
+requireLogin();
+let editingId = null, photoList = [];
+
+async function load() {
+  const list = await GET('/api/animal/mine');
+  const tb = document.getElementById('tbody');
+  tb.innerHTML = '';
+  document.getElementById('empty').style.display = list.length ? 'none' : 'block';
+  list.forEach(a => {
+    const tr = document.createElement('tr');
+    const cover = coverOf(a);
+    tr.innerHTML =
+      '<td>#' + a.id + '</td>' +
+      '<td>' + (cover ? '<img src="' + imgUrl(cover) + '" style="width:54px;height:54px;object-fit:cover;border-radius:8px">' : '—') + '</td>' +
+      '<td><b>' + a.name + '</b></td>' +
+      '<td>' + a.species + '</td>' +
+      '<td>' + (a.age || '—') + ' / ' + (a.gender || '—') + '</td>' +
+      '<td><span class="' + stClass(a.status) + '">' + a.status + '</span></td>' +
+      '<td><span class="' + auditClass(a.auditStatus) + '">' + auditText(a.auditStatus) + '</span></td>' +
+      '<td style="white-space:nowrap">' +
+        '<button class="btn btn-sm btn-plain" onclick="openEdit(' + a.id + ')">编辑</button> ' +
+        (a.status === '待领养'
+          ? '<button class="btn btn-sm btn-plain" onclick="setStatus(' + a.id + ',\'已领养\')">标记已领养</button>'
+          : (a.status !== '已领养' ? '<button class="btn btn-sm btn-plain" onclick="setStatus(' + a.id + ',\'待领养\')">开放领养</button>' : '')) +
+      '</td>';
+    tb.appendChild(tr);
+  });
+}
+
+async function setStatus(id, status) {
+  await PUT('/api/animal/' + id + '/status', { status });
+  toast('状态已更新');
+  load();
+}
+
+function openEdit(id) {
+  editingId = id; photoList = [];
+  document.getElementById('modalTitle').textContent = id ? '编辑档案 #' + id : '发布新档案';
+  ['fName','fAge','fFur','fPersonality','fLocation','fDesc'].forEach(i => document.getElementById(i).value = '');
+  ['fVaccine','fDeworming','fNeutered'].forEach(i => document.getElementById(i).checked = false);
+  document.getElementById('fPhotoTip').textContent = '已上传 0 张';
+  document.getElementById('fPhotoPreview').innerHTML = '';
+  if (id) {
+    // 填充现有数据
+    GET('/api/animal/' + id).then(a => {
+      document.getElementById('fName').value = a.name || '';
+      document.getElementById('fSpecies').value = a.species || '猫';
+      document.getElementById('fAge').value = a.age || '';
+      document.getElementById('fGender').value = a.gender || '公';
+      document.getElementById('fFur').value = a.furColor || '';
+      document.getElementById('fPersonality').value = a.personality || '';
+      document.getElementById('fLocation').value = a.rescueLocation || '';
+      document.getElementById('fDesc').value = a.description || '';
+      document.getElementById('fVaccine').checked = !!a.vaccine;
+      document.getElementById('fDeworming').checked = !!a.deworming;
+      document.getElementById('fNeutered').checked = !!a.neutered;
+      photoList = photosOf(a);
+      renderPhotos();
+    });
+  }
+  document.getElementById('mask').classList.add('show');
+}
+function closeEdit() { document.getElementById('mask').classList.remove('show'); }
+
+function renderPhotos() {
+  document.getElementById('fPhotoTip').textContent = '已上传 ' + photoList.length + ' 张';
+  document.getElementById('fPhotoPreview').innerHTML =
+    photoList.map(p => '<img src="' + imgUrl(p) + '">').join('');
+}
+async function uploadOne() {
+  const files = document.getElementById('fPhotos').files;
+  if (!files.length) return toast('请先选择照片文件', false);
+  for (const f of files) {
+    const url = await uploadImage(f);
+    photoList.push(url);
+  }
+  renderPhotos();
+  toast('上传完成');
+}
+
+async function saveAnimal() {
+  const body = {
+    name: document.getElementById('fName').value.trim(),
+    species: document.getElementById('fSpecies').value,
+    age: document.getElementById('fAge').value.trim(),
+    gender: document.getElementById('fGender').value,
+    furColor: document.getElementById('fFur').value.trim(),
+    personality: document.getElementById('fPersonality').value.trim(),
+    rescueLocation: document.getElementById('fLocation').value.trim(),
+    vaccine: document.getElementById('fVaccine').checked ? 1 : 0,
+    deworming: document.getElementById('fDeworming').checked ? 1 : 0,
+    neutered: document.getElementById('fNeutered').checked ? 1 : 0,
+    description: document.getElementById('fDesc').value.trim(),
+    photos: photoList.join(','),
+    status: document.getElementById('fStatus').value
+  };
+  if (!body.name) return toast('请填写名称', false);
+  try {
+    if (editingId) await PUT('/api/animal/' + editingId, body);
+    else await POST('/api/animal', body);
+    toast(editingId ? '档案已更新' : '已提交，等待管理员审核');
+    closeEdit();
+    load();
+  } catch (e) { toast(e.message, false); }
+}
+
+load();
+</script>
+</body>
+</html>
